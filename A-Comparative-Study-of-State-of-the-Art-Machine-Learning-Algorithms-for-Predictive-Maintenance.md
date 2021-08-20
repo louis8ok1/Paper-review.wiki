@@ -37,7 +37,8 @@ _對於深度學習算法，作者不使用特徵工程。機器學習則是有�
 5. 液壓系統datasets只有使用不同的機器學習方法[9]，並且都有使用feature engineering(特徵工程)，且沒有使用深度學習。  
 
 所以本paper就是在加上深度學習方法。 
-# III. Methodology  
+# III. Methodology 
+## A. Process 
 > 本節就是先從high level來解釋作者透過給定的原始數據及來設置和訓練不同的機器學習模型。
 
 > 再來就是詳細介紹包括 LSTM 和 TCN 拓撲在內的各個算法、它們的結構、優點和缺點。
@@ -70,7 +71,13 @@ window.
 ![](https://github.com/louis8ok1/Paper-review/blob/main/picture/Figure1.JPG) 
 > 1. 可以看到Deep Learning的training set和test set**不經過feature engineering**，直接訓練模型和測試它。  
 > 2. 機器學習的方法則是會經過feature engineering再訓練。
-> 3. 作者提出的新方法跟第二點的過程類似。 
+> 3. 作者提出的新方法跟第二點的過程類似。   
+## B. LSTM
+
+1. LSTM是一種深度學習拓樸，其實它就是RNN的延伸，它使用gate cells來選擇進入hidden state的信息，增加"remembering"過去訊息的能力。  
+2. 減輕訓練過程中梯度不穩定的問題。
+
+
 
 
 
