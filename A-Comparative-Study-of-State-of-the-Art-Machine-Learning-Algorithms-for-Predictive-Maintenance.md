@@ -75,7 +75,49 @@ window.
 ## B. LSTM
 
 1. LSTM是一種深度學習拓樸，其實它就是RNN的延伸，它使用gate cells來選擇進入hidden state的信息，增加"remembering"過去訊息的能力。  
-2. 減輕訓練過程中梯度不穩定的問題。
+2. 減輕訓練過程中梯度不穩定的問題。  
+3. PdM領域裡，[5][8]顯示LSTM的優點，所以作者決定加入LSTM。  
+4. input:4P 
+## C. TCN  
+> LSTM一直是用於語音識別或自然語言處理等時間序列問題的最先進的深度學習拓撲，在2019提出了新的深度架構，即時間卷積> > 網路(Temporal Convolutional Network [7])，在許多經典的序列建模問題顯示出比LSTM更好的結果。  
+> 在這些經典任務中，TCN以更少的參數獲得了更好的性能。  
+
+### Q:TCN是什麼?  
+> 卷積神經網路家族的一員，帶有時序功能!  
+
+
+
+Ans: TCN主要可以解決時序的模式識別(Time Series Discovery)問題，模型架構由1D的**全連接層**(Fully Convolution Network)和**卷積層**組成。其中卷積層結合了因果卷積層(Causal Network)與擴張卷積(Dilated Network)兩種結構。  
+
+作為一個新的序列分析 model 它的特點主要有兩個：  
+1. 其卷積網路層層之間是有因果關係的，_意味著不會有“漏接”的歷史資訊或是未來資料的情況發生_，即便 LSTM 它有記憶門，也無法完完全全的記得所有的歷史資訊，更何況要是該資訊無用了就會逐漸被遺忘。  
+> 代表causal Network只能保證每個時間位置 t 的輸出都是 t 之前輸入的唯一函數，因此它無法根據未來的輸入預測 t 處的值。  
+
+2. 這個 model 的架構可以伸縮自如的調整成任何長度，並可以根據輸出端需要幾個介面就 mapping 成對應的樣子，這點和 RNN 的框架意思相同，非常的 flexible。    
+> 當d=1時，residual block就變成普通卷積層。
+### TCN. Causal Convolutions  
+
+為了建構出上面提到的 TCN 兩個特點，其採用了對應機制分別是如下：  
+
+1. Causal Convolutions 思維可以用來應付“不漏接”的初衷，卷積層在 t 時間的 output 只與當層和前一個層的元素做卷積。  
+2. 1D 的 fully-convolutional network (FCN) ，讓每個輸出層都可以保持和輸入層一樣多的長寬被繼續傳遞，使用的手法是 zero padding，和之前的 CNN architecture 建構方法如出一轍。  
+> 只是 TCN 也有一個缺點，如果要讓 model 能把非常久遠的元素內容也納入其中考慮的話，那麼神經網路的深度就必須也跟著很深才可以，好在藉助現在的 GPU 並行運算處理的速度，可以輕鬆的完成如此“深邃”的計算框架。  
+
+[詳細介紹](https://zhuanlan.zhihu.com/p/69919158)  
+
+Dilated convolution  
+![Dilated convolution](https://github.com/louis8ok1/Paper-review/blob/main/picture/Dilated%20convolution.JPG)  
+
+### D. Traditional Machine Learning Algorithms  
+除了深度學習架構之外，還有在行業中廣泛使用的基本機器學習算法。它們以其簡單性而聞名，與深度學習模型相比，需要調整的參數和超參數更少，並且需要更少的數據來訓練。  
+
+從這些模型中，我們選擇了三種代表不同類型算法的模型：**decision tree, random forest和 K-nearest neighbors**，將它們的性能與深度學習算法進行比較，並用作稀缺數據情況的基線。  
+
+但是這三個演算法都不是針對sequential data專門設計的，為了將他們應用於PdM問題，我們需要執行特徵工程。
+
+作者選擇將時間序列減少為單個統計特徵。
+
+
 
 
 
