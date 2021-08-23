@@ -139,8 +139,58 @@ Dilated convolution
 
 Label被註釋為每1分鐘一個cycle，總共有2205個cycle。因此，對於每個cycle，我們使用 4 個簡單的統計特徵總結傳感器測量結果：最小值和最大值、平均值和標準偏差，如第 III-A 部分所述。在這一步之後，最終每個週期有 64 個特徵（16個傳感器 X 4個特徵）。圖 4 說明了每個類如何分佈在一些不同的特徵上。對於 TCN 和 LSTM，我們使用 6 秒的時間窗口 ∆t，因此每個特徵都以 10 個時間步長進行總結。
 
+### B. Training and Testing
+  
+為了在數據稀少的場景下評估演算法，我們使用不同大小的訓練集對其進行訓練，並在固定大小的測試集上對其進行測試。  
 
+TCN和LSTM的optimization algorithm **Adam** [13]、 initial learning rate of 0.01 for 200 epochs.  
+Objective function used for both is the** cross-entropy**.  
 
+1. LSTM的output會輸出3個不同classes的機率值，那final output就是使用**softmax**來決定。  
 
+2. TCN使用8個filters of 3 stacked dilated convolutions, with dilations 1, 2 and 4, and kernels of size 2. 
+   最上層就是使用帶有softmax的全連結層，和LSTM很像。  
 
+3. Decision tree使用Gini impurity作為標準來選擇每個node的分裂屬性。  
 
+4. Random forest使用10顆基於Gini impurity的decision tree。  
+
+5. KNN，k設定為1。  
+以上演算法的比較是使用基於在測試即上獲得的classification error，該指標定義為1-accuracy。所以**acc越高，誤差越小**。  
+
+***
+
+## V. RESULTS  
+
+在本節中，我們展示了從前面描述的實驗中獲得的結果，目的是評估 TCN 和 LSTM 在真實 PdM 用例中的性能，與使用特徵工程的方法相比，數據相當有限。  
+
+###  A. Comparative Results  
+
+首先，作者展示了使用傳統機器學習的結果，並將結果作為深度學習的baseline。   
+
+![](https://ieeexplore.ieee.org/mediastore_new/IEEE/content/media/8975711/9002648/9003044/silve5-p8-silve-large.gif)  
+ 
+> 1. 可以看到RF比DT的classification error還要低，它與kNN有著差不多的性能。  
+> 2. 那也可以發現一開始樣本不多造成training的error很低但是test的error很高。隨者樣本數變多，test的error變低。  
+
+深度學習方法的結果如圖6所示:  
+![](https://ieeexplore.ieee.org/mediastore_new/IEEE/content/media/8975711/9002648/9003044/silve6-p8-silve-large.gif)  
+
+> 1. 可以看到TCN和LSTM的error都蠻高的，尤其LSTM最差，用更複雜的結構更慘，可以看到training和testing性能差異很小，是由於   
+     regularization的原因。
+> 2. TCN可以看到資料量一多，error就大幅下降(因為要學習的weight減少)，所以作者相信只要提供更多的訓練數據就可以讓準確率大      
+     幅上升。
+
+![](https://ieeexplore.ieee.org/mediastore_new/IEEE/content/media/8975711/9002648/9003044/silve.t1-p8-silve-large.gif)  
+> 可以發現機器學習在資料量小的表現上比TCN和LSTM好，不過一旦資料量多TCN會慢慢接近baseline。  
+> 資料多，LSTM一樣爛。
+
+***
+
+## VI. CONCLUSION
+這篇paper使用了兩個深度學習來和傳統的機器學習方法來比較。結果顯示當資料量小的時候使用機器學習+簡單的特徵工程技巧就可以在PdM領域上有良好的表現。  
+
+最重要的是，當TCN和LSTM比較時就可以看到，TCN在資料稀少的時候也能有良好的性能，相反地，LSTM沒辦法做到。此原因作者是說LSTM
+gate的參數過多的原因導致。
+
+另一方面，TCN由於它裡面的架構，stacked dilated convolutions讓他能有效的學習sensors和目標輸出之間的關係。雖然沒有超越傳統機器學習基於特徵工程的演算法，但它確實非常接近。作者希望未來能TCN應用在其他更大數據集上，來驗證他的猜想。
